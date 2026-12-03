@@ -47,7 +47,9 @@ if [ "$ENABLE_MODULE_UPDATE" = true ] && [ -z "${GITHUB_REPOSITORY-}" ]; then
 fi
 if ((COMPRESSION_LEVEL > 9)) || ((COMPRESSION_LEVEL < 0)); then abort "compression-level must be within 0-9"; fi
 
-rm -rf module/bin/*/tmp.*
+rm -rf module/bin/*/tmp.* "$TEMP_DIR"/apps
+mkdir -p "$TEMP_DIR"/apps
+[ "${1:-config.toml}" != "config.json" ] && rm -f "$TEMP_DIR"/skipped
 for file in "$TEMP_DIR"/*/changelog.md; do
 	[ -f "$file" ] && : >"$file"
 done
@@ -59,6 +61,7 @@ gh_dl "${MODULE_TEMPLATE_DIR}/bin/x86/cmpr" "https://github.com/peternmuller/cmp
 gh_dl "${MODULE_TEMPLATE_DIR}/bin/x64/cmpr" "https://github.com/peternmuller/cmpr/releases/latest/download/cmpr-x86_64"
 
 idx=0
+job_seq=0
 for table_name in $(toml_get_table_names); do
 	if [ -z "$table_name" ]; then continue; fi
 	t=$(toml_get_table "$table_name")
@@ -134,6 +137,8 @@ for table_name in $(toml_get_table_names); do
 		module_prop_name_b=${app_args[module_prop_name]}
 		app_args[module_prop_name]="${module_prop_name_b}-arm64"
 		idx=$((idx + 1))
+		job_seq=$((job_seq + 1))
+		app_args[job_seq]=$job_seq
 		build_rv "$(declare -p app_args)" &
 		app_args[table]="$table_name (arm-v7a)"
 		app_args[arch]="arm-v7a"
@@ -143,6 +148,8 @@ for table_name in $(toml_get_table_names); do
 			idx=$((idx - 1))
 		fi
 		idx=$((idx + 1))
+		job_seq=$((job_seq + 1))
+		app_args[job_seq]=$job_seq
 		build_rv "$(declare -p app_args)" &
 	else
 		if [ "${app_args[arch]}" = "arm64-v8a" ]; then
@@ -151,6 +158,8 @@ for table_name in $(toml_get_table_names); do
 			app_args[module_prop_name]="${app_args[module_prop_name]}-arm"
 		fi
 		idx=$((idx + 1))
+		job_seq=$((job_seq + 1))
+		app_args[job_seq]=$job_seq
 		build_rv "$(declare -p app_args)" &
 	fi
 done
@@ -158,14 +167,20 @@ wait
 _clean_tmp
 if [ -z "$(ls -A1 "${BUILD_DIR}")" ]; then abort "All builds failed."; fi
 
-log "\nInstall [Reseam GmsCore](https://github.com/Reseam/gmscore/releases/latest) for non-root YouTube and YouTube Music APKs"
-log "(Optional) Use [zygisk-detach](https://github.com/j-hc/zygisk-detach/releases/latest) to detach YouTube and YouTube Music modules from the Play Store\n"
-log "$(cat "$TEMP_DIR"/*/changelog.md)"
-
-SKIPPED=$(cat "$TEMP_DIR"/skipped 2>/dev/null || :)
-if [ -n "$SKIPPED" ]; then
-	log "\nSkipped:"
-	log "$SKIPPED"
-fi
+{
+	echo "### Apps"
+	cat "$TEMP_DIR"/apps/*.md
+	echo
+	echo "### Toolchain"
+	cat "$TEMP_DIR"/*/changelog.md
+	SKIPPED=$(cat "$TEMP_DIR"/skipped 2>/dev/null || :)
+	if [ -n "$SKIPPED" ]; then
+		echo
+		echo "### Skipped"
+		echo "$SKIPPED"
+	fi
+	echo
+	echo "> Optional: Use [zygisk-detach](https://github.com/j-hc/zygisk-detach/releases/latest) to detach YouTube and YouTube Music modules from the Play Store."
+} >build.md
 
 pr "Done"

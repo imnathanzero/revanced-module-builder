@@ -148,19 +148,17 @@ get_prebuilts() {
 			if [ ! -f "$file" ]; then
 				gh_dl "$file" "$url" >&2 || return 1
 				if [ "$tag" = "CLI" ]; then chmod +x "$file"; fi
-				{
-					echo "$tag: ${src}/${name}  "
-					echo "[Changelog](https://github.com/${src}/releases/tag/${tag_name})  "
-					local rel_body
-					rel_body=$(jq -r '.body // ""' <<<"$resp" | tr -d '\r')
-					if [ -n "$rel_body" ]; then
-						echo
-						echo "$rel_body"
-					fi
-					echo
-				} >>"${cl_dir}/changelog.md"
+			fi
+		else
+			if [ "$tag" = "CLI" ]; then
+				tag_name="v${file##*/reseam-}"
+			else
+				local bn="${file##*/patches-}"
+				tag_name="v${bn%.*}"
 			fi
 		fi
+		local cl_entry="- **${tag}:** [${src} \`${tag_name}\`](https://github.com/${src}/releases/tag/${tag_name})"
+		grep -qFx "$cl_entry" "${cl_dir}/changelog.md" 2>/dev/null || echo "$cl_entry" >>"${cl_dir}/changelog.md"
 		echo -n "$file "
 	done
 	echo
@@ -178,7 +176,8 @@ set_prebuilts() {
 config_update() {
 	if [ ! -f build.md ]; then abort "build.md not available"; fi
 	declare -A sources
-	: >"$TEMP_DIR"/skipped
+	rm -f "$TEMP_DIR"/skipped
+	local skipped_entries=()
 	local upped=()
 	local prcfg=false
 	for table_name in $(toml_get_table_names); do
@@ -205,20 +204,21 @@ config_update() {
 				abort "config_update error: '$last_patches'"
 			fi
 			if [ "$last_patches" ]; then
-				local name_ext="${last_patches##*.}"
-				last_patches="patches-${tag_name#v}.${name_ext}"
-
-				if ! OP=$(grep -m1 "^Patches: ${PATCHES_SRC}/${last_patches}" build.md); then
+				local rel_url="https://github.com/${PATCHES_SRC}/releases/tag/${tag_name}"
+				if ! grep -Fq "(${rel_url})" build.md; then
 					sources["$PATCHES_SRC/$PATCHES_VER"]=1
 					prcfg=true
 					upped+=("$table_name")
 				else
-					echo "$OP" >>"$TEMP_DIR"/skipped
+					skipped_entries+=("- **Patches:** [${PATCHES_SRC} \`${tag_name}\`](${rel_url})")
 				fi
 			fi
 		fi
 	done
 	if [ "$prcfg" = true ]; then
+		if ((${#skipped_entries[@]} > 0)); then
+			printf '%s\n' "${skipped_entries[@]}" >"$TEMP_DIR"/skipped
+		fi
 		local query=""
 		for table in "${upped[@]}"; do
 			if [ -n "$query" ]; then query+=" or "; fi
@@ -258,7 +258,6 @@ gh_dl() {
 	fi
 }
 
-log() { echo -e "$1  " >>"build.md"; }
 get_highest_ver() {
 	local vers m
 	vers=$(tee)
@@ -628,7 +627,6 @@ build_rv() {
 			return 0
 		fi
 	fi
-	log "${table}: ${version}"
 	if [ "${args[patcher_args]}" ]; then p_patcher_args+=("${args[patcher_args]}"); fi
 
 	local branding_patch
@@ -760,6 +758,7 @@ build_rv() {
 		popd >/dev/null || :
 		pr "Built ${table} (root): '${BUILD_DIR}/${module_output}'"
 	done
+	printf -- '- **%s** `v%s` (`%s`)\n' "$app_name" "$version_f" "$arch" >"${TEMP_DIR}/apps/$(printf '%03d' "${args[job_seq]:-0}").md"
 }
 
 list_args() { tr -d '\t\r' <<<"$1" | tr -s ' ' | sed 's/" "/"\n"/g' | sed 's/\([^"]\)"\([^"]\)/\1'\''\2/g' | grep -v '^$' || :; }
