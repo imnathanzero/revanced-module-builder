@@ -768,12 +768,16 @@ build_rv() {
 			fi
 		elif [ "$build_mode" = "module" ]; then
 			patcher_args+=("--mount")
+			local filtered_args="${patcher_args[*]}"
 			if [ -n "$microg_patch" ]; then
-				patcher_args+=("--disable \"${microg_patch}\"")
+				filtered_args=$(filter_disabled_patch_options "$microg_patch" "$filtered_args")
+				filtered_args+=" --disable \"${microg_patch}\""
 			fi
 			if [ -n "$branding_patch" ]; then
-				patcher_args+=("--disable \"${branding_patch}\"")
+				filtered_args=$(filter_disabled_patch_options "$branding_patch" "$filtered_args")
+				filtered_args+=" --disable \"${branding_patch}\""
 			fi
+			patcher_args=("$filtered_args")
 		else
 			abort unreachable
 		fi
@@ -856,6 +860,24 @@ build_rv() {
 
 list_args() { tr -d '\t\r' <<<"$1" | tr -s ' ' | sed 's/" "/"\n"/g' | sed 's/\([^"]\)"\([^"]\)/\1'\''\2/g' | grep -v '^$' || :; }
 join_args() { list_args "$1" | sed "s/^/${2} /" | paste -sd " " - || :; }
+filter_disabled_patch_options() {
+	local patch_name=$1 raw_args=$2
+	local parsed=()
+	eval "parsed=($raw_args)"
+	local i=0 n=${#parsed[@]}
+	while ((i < n)); do
+		local a="${parsed[$i]}"
+		if [ "$a" = "--option" ] && ((i + 1 < n)) && [[ "${parsed[$((i + 1))]}" == "${patch_name}."* ]]; then
+			i=$((i + 2))
+			continue
+		elif [[ "$a" == "--option=${patch_name}."* ]]; then
+			i=$((i + 1))
+			continue
+		fi
+		printf '%q ' "$a"
+		i=$((i + 1))
+	done
+}
 
 module_config() {
 	local ma=""
