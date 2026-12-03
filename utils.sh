@@ -59,10 +59,10 @@ abort() {
 	exit 1
 }
 java() {
-	if [ "${JAVA_HOME_25_X64-}" ]; then
-		env -i JAVA_HOME="$JAVA_HOME_25_X64" "$JAVA_HOME_25_X64"/bin/java --enable-native-access=ALL-UNNAMED "$@"
+	if [ -n "${JAVA_HOME_25_X64-}" ] && [ -x "${JAVA_HOME_25_X64}/bin/java" ]; then
+		env -i JAVA_HOME="$JAVA_HOME_25_X64" "${JAVA_HOME_25_X64}/bin/java" --enable-native-access=ALL-UNNAMED "$@"
 	else
-		env -i java --enable-native-access=ALL-UNNAMED "$@"
+		env -i PATH="$PATH" java --enable-native-access=ALL-UNNAMED "$@"
 	fi
 }
 
