@@ -98,10 +98,8 @@ get_prebuilts() {
 		local file
 		if [ "$tag" = "CLI" ]; then
 			file=$(find "$dir" -maxdepth 1 -name "reseam-${name_ver#v}*" -type f 2>/dev/null)
-			local grab_cl="false"
 		elif [ "$tag" = "Patches" ]; then
 			file=$(find "$dir" -maxdepth 1 -name "*patches-${name_ver#v}.*" -type f 2>/dev/null)
-			local grab_cl="true"
 		else abort unreachable; fi
 
 		local url tag_name matches
@@ -150,19 +148,18 @@ get_prebuilts() {
 			if [ ! -f "$file" ]; then
 				gh_dl "$file" "$url" >&2 || return 1
 				if [ "$tag" = "CLI" ]; then chmod +x "$file"; fi
-				echo "$tag: ${src}/${name}  " >>"${cl_dir}/changelog.md"
-			else
-				grab_cl="false"
+				{
+					echo "$tag: ${src}/${name}  "
+					echo "[Changelog](https://github.com/${src}/releases/tag/${tag_name})  "
+					local rel_body
+					rel_body=$(jq -r '.body // ""' <<<"$resp" | tr -d '\r')
+					if [ -n "$rel_body" ]; then
+						echo
+						echo "$rel_body"
+					fi
+					echo
+				} >>"${cl_dir}/changelog.md"
 			fi
-		else
-			local grab_cl="false"
-			name=$(basename "$file")
-			tag_name=$(cut -d'-' -f2- <<<"$name")
-			tag_name=v${tag_name%.*}
-		fi
-
-		if [ "$tag" = "Patches" ] && [ "$grab_cl" = "true" ]; then
-			echo -e "[Changelog](https://github.com/${src}/releases/tag/${tag_name})\n" >>"${cl_dir}/changelog.md"
 		fi
 		echo -n "$file "
 	done
