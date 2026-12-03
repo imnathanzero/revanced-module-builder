@@ -1,6 +1,6 @@
 #!/system/bin/sh
 
-RVPATH=/data/adb/rvpnm/${MODDIR##*/}.apk
+RVPATH=/data/adb/rvamm/${MODDIR##*/}.apk
 . "$MODDIR/config"
 
 ch_desc() {

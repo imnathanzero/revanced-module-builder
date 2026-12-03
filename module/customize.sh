@@ -96,10 +96,10 @@ install() {
 					fi
 					ui_print "* Debloating $BASEPATH"
 
-					mkdir -p /data/adb/rvpnm/empty /data/adb/post-fs-data.d
-					chcon u:object_r:system_file:s0 /data/adb/rvpnm/empty
+					mkdir -p /data/adb/rvamm/empty /data/adb/post-fs-data.d
+					chcon u:object_r:system_file:s0 /data/adb/rvamm/empty
 					P="/data/adb/post-fs-data.d/$PKG_NAME-uninstall.sh"
-					echo "mount -o bind /data/adb/rvpnm/empty ${BASEPATH}" >"$P"
+					echo "mount -o bind /data/adb/rvamm/empty ${BASEPATH}" >"$P"
 					chmod +x "$P"
 
 					ui_print "* Created the uninstall script."
@@ -162,8 +162,8 @@ fi
 set_perm "$MODPATH/base.apk" 1000 1000 644 u:object_r:apk_data_file:s0
 
 ui_print "* Mounting $PKG_NAME"
-# move out the apk from /data/adb/modules/.. to /data/adb/rvpnm to not trip some root detections
-mkdir -p "/data/adb/rvpnm"
+# move out the apk from /data/adb/modules/.. to /data/adb/rvamm to not trip some root detections
+mkdir -p "/data/adb/rvamm"
 mv -f "$MODPATH/base.apk" "$RVPATH"
 
 if ! op=$(su -M -c mount -o bind "$RVPATH" "$BASEPATH/base.apk" 2>&1); then
@@ -199,5 +199,5 @@ rm -rf "${MODPATH:?}/bin" "$MODPATH/stock/"
 cp -f "$MODPATH/module.prop" "$MODPATH/module.prop.orig"
 
 ui_print "* Done. No need to reboot."
-ui_print "  by peternmuller (github.com/peternmuller)"
+ui_print "  by Nathan (github.com/imnathanzero)"
 ui_print " "
