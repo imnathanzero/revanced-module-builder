@@ -14,32 +14,32 @@ There exists an example below with all defaults shown and all the keys explicitl
 ```toml
 parallel-jobs = 1                    # amount of cores to use for parallel patching, if not set $(nproc) is used
 compression-level = 9                # module zip compression level
-remove-rv-integrations-checks = true # remove checks from the extension
 dpi = "nodpi anydpi 120-640dpi"      # dpi packages to be searched in order. default: "nodpi anydpi"
 
-patches-source = "MorpheApp/morphe-patches" # where to fetch patches bundle from. default: "MorpheApp/morphe-patches"
-cli-source = "MorpheApp/morphe-cli"             # where to fetch cli from. default: "MorpheApp/morphe-cli"
-# options like cli-source can also set per app
-rv-brand = "Morphe" # rebrand from 'Morphe' to something different. default: "Morphe"
+patches-source = "Reseam/patches"    # where to fetch patches bundle from. default: "Reseam/patches"
+cli-source = "Reseam/reseam"         # where to fetch cli from. default: "Reseam/reseam"
+# options like cli-source can also be set per app
+rv-brand = "Reseam"                  # brand name used in output filenames and module metadata. default: "Reseam"
 
-patches-version = "v2.160.0" # 'latest', 'dev', or a version number. default: "latest"
-cli-version = "v5.0.0"       # 'latest', 'dev', or a version number. default: "latest"
+patches-version = "v1.9.0-dev.3"     # 'latest', 'dev', or a version tag. default: "latest"
+cli-version = "v1.3.1"               # 'latest', 'dev', or a version tag. default: "latest"
 
 [Some-App]
 app-name = "SomeApp" # if set, release name becomes SomeApp instead of Some-App. default is same as table name, which is 'Some-App' here.
 enabled = true       # whether to build the app. default: true
 build-mode = "apk"   # 'both', 'apk' or 'module'. default: apk
+trust = ""           # optional Ed25519 public key hex to pin the bundle signer; auto-read from the bundle if omitted
 
 # 'auto' option gets the latest possible version supported by all the included patches
-# 'latest' gets the latest stable without checking patches support. 'beta' gets the latest beta/alpha
+# 'latest' gets the latest stable without checking patches support.
 # whitespace seperated list of patches to exclude. default: ""
-version = "auto"     # 'auto', 'experimental', 'latest' or a version number (e.g. '17.40.41'). default: auto
+version = "auto"     # 'auto', 'latest' or a version number (e.g. '21.39.525'). default: auto
 
-# optional args to be passed to cli. can be used to set patch options
+# optional args to be passed to reseam patch. can be used to set patch options
 # multiline strings in the config is supported
 patcher-args = """\
-  -OdarkThemeBackgroundColor=#FF0F0F0F \
-  -Oanother-option=value \
+  --option 'Theme.darkThemeColor=#FF0F0F0F' \
+  --option 'Some Patch.someKey=value' \
   """
 
 excluded-patches = """\
@@ -49,10 +49,7 @@ excluded-patches = """\
 
 included-patches = "'Some Patch'"                          # whitespace seperated list of non-default patches to include. default: ""
 include-stock = "merged"                                   # 'merged', 'split' or 'disable'. default: merged
-exclusive-patches = false                                  # exclude all patches by default. default: false
-
-# enables in-app update check for `apk` build-mode. default: false
-enable-update-checks = true
+exclusive-patches = false                                  # exclude all patches by default (--preset none). default: false
 
 apkmirror-dlurl = "https://www.apkmirror.com/apk/inc/app"
 # direct download url. the url must point to an apk file with name format shown in this example
