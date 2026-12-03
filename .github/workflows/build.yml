@@ -84,11 +84,21 @@ jobs:
           BODY: ${{ steps.get_output.outputs.BUILD_LOG }}
         run: |
           ls -lh ./build/*
+          PATCHES_VER=$(sed -n 's#^Patches: .*/patches-\(.*\)\.reseam.*#v\1#p' build.md | head -n1)
+          if [ -z "$PATCHES_VER" ]; then
+            PATCHES_VER=$(find temp -maxdepth 2 -name 'patches-*.reseam' -printf '%f\n' 2>/dev/null | head -n1 | sed -n 's#^patches-\(.*\)\.reseam$#v\1#p')
+          fi
+          REL_DATE=$(date -u +'%d%m%Y')
+          if [ -n "$PATCHES_VER" ]; then
+            REL_TITLE="Release ${PATCHES_VER} - ${REL_DATE}"
+          else
+            REL_TITLE="Release - ${REL_DATE}"
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "Release" --notes "$BODY"
+            gh release edit "$TAG" --title "$REL_TITLE" --notes "$BODY"
             gh release upload "$TAG" ./build/* --clobber
           else
-            gh release create "$TAG" ./build/* --title "Release" --notes "$BODY"
+            gh release create "$TAG" ./build/* --title "$REL_TITLE" --notes "$BODY"
           fi
 
       - name: Update modules changelog and update json
