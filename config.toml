@@ -4,16 +4,16 @@ patches-version = "dev"
 cli-version = "dev"
 
 # RVX patches by anddea (Reseam)
-[YouTube-anddea]
-app-name = "YouTube"
-apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
-direct-dlurl = "https://github.com/imnathanzero/nath/releases/download/stock-apks/com.google.android.youtube-21.39.525-all.apk"
-patches-source = "anddea/revanced-patches"
-cli-source = "Reseam/reseam"
-rv-brand = "Reseam anddea"
-build-mode = "module"
-excluded-patches = "'Custom Shorts action buttons' 'Custom branding for YouTube'"
-patcher-args = "--enable 'Theme' --option 'Theme.darkThemeColor=@android:color/black'"
+# [YouTube-anddea]
+# app-name = "YouTube"
+# apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
+# direct-dlurl = "https://github.com/imnathanzero/nath/releases/download/stock-apks/com.google.android.youtube-21.39.525-all.apk"
+# patches-source = "anddea/revanced-patches"
+# cli-source = "Reseam/reseam"
+# rv-brand = "Reseam anddea"
+# build-mode = "module"
+# excluded-patches = "'Custom Shorts action buttons' 'Custom branding for YouTube'"
+# patcher-args = "--enable 'Theme' --option 'Theme.darkThemeColor=@android:color/black'"
 
 [YT-Music-anddea]
 app-name = "YT Music"
