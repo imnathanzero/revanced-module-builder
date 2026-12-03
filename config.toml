@@ -1,4 +1,6 @@
 enable-module-update = true
+patches-version = "dev"
+cli-version = "dev"
 
 # RVX patches by anddea (Reseam)
 [YouTube-anddea]
