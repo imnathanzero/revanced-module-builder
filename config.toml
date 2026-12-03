@@ -6,8 +6,8 @@ cli-version = "dev"
 # RVX patches by anddea (Reseam)
 [YouTube-anddea]
 app-name = "YouTube"
-archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.google.android.youtube"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
+direct-dlurl = "https://github.com/imnathanzero/nath/releases/download/stock-apks/com.google.android.youtube-21.39.525-all.apk"
 patches-source = "anddea/revanced-patches"
 cli-source = "Reseam/reseam"
 rv-brand = "Reseam anddea"
@@ -17,8 +17,8 @@ patcher-args = "--enable 'Theme' --option 'Theme.darkThemeColor=@android:color/b
 
 [YT-Music-anddea]
 app-name = "YT Music"
-archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.google.android.apps.youtube.music"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
+direct-dlurl = "https://github.com/imnathanzero/nath/releases/download/stock-apks/com.google.android.apps.youtube.music-9.40.51-arm64-v8a.apk"
 patches-source = "anddea/revanced-patches"
 cli-source = "Reseam/reseam"
 rv-brand = "Reseam anddea"
