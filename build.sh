@@ -172,7 +172,7 @@ if [ -z "$(ls -A1 "${BUILD_DIR}")" ]; then abort "All builds failed."; fi
 	cat "$TEMP_DIR"/apps/*.md
 	echo
 	echo "### Toolchain"
-	cat "$TEMP_DIR"/*/changelog.md
+	awk '!seen[$0]++' "$TEMP_DIR"/*/changelog.md
 	SKIPPED=$(cat "$TEMP_DIR"/skipped 2>/dev/null || :)
 	if [ -n "$SKIPPED" ]; then
 		echo

@@ -158,7 +158,7 @@ get_prebuilts() {
 			fi
 		fi
 		local cl_entry="- **${tag}:** [${src} \`${tag_name}\`](https://github.com/${src}/releases/tag/${tag_name})"
-		grep -qFx "$cl_entry" "${cl_dir}/changelog.md" 2>/dev/null || echo "$cl_entry" >>"${cl_dir}/changelog.md"
+		grep -qFx -- "$cl_entry" "${cl_dir}/changelog.md" 2>/dev/null || echo "$cl_entry" >>"${cl_dir}/changelog.md"
 		echo -n "$file "
 	done
 	echo
